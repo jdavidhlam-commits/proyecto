@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitoreo ESP32</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    h1 { color: #333; }
+    #data { font-size: 1.2em; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>📡 Monitoreo de Distancia y Fallos</h1>
+  <div id="data">
+    <p><b>Distancia:</b> <span id="distancia">--</span> cm</p>
+    <p><b>Fallo detectado:</b> <span id="fallo">--</span></p>
+  </div>
+
+  <script>
+    const CHANNEL_ID = 3036747; // <- reemplaza por tu canal
+    const API_KEY = BVITX0D39NDIE5OR;      // <- API Read Key de ThingSpeak
+    const URL = `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds/last.json?api_key=${API_KEY}`;
+
+    async function cargarDatos() {
+      try {
+        let resp = await fetch(URL);
+        let data = await resp.json();
+        document.getElementById("distancia").innerText = data.field1 + " cm";
+        document.getElementById("fallo").innerText = data.field2;
+      } catch (e) {
+        console.error("Error cargando datos:", e);
+      }
+    }
+
+    setInterval(cargarDatos, 5000); // cada 5s
+    cargarDatos();
+  </script>
+</body>
+</html>
